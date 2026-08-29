@@ -57,6 +57,12 @@ export async function PATCH(
       data: updateData,
     });
 
+    // Kill any live sessions immediately on deactivation, rather than
+    // waiting for the cookie cache / natural session expiry to catch up.
+    if (is_active === false) {
+      await prisma.session.deleteMany({ where: { user_id: targetStaff.id } });
+    }
+
     // Log audit trail
     await logAction({
       staffId: session.user.staff_id,

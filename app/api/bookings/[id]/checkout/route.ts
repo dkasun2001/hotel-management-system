@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { requireRole } from "@/lib/auth";
 import { logAction } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications";
 import { processCheckoutTransaction } from "@/lib/checkout-service";
@@ -9,10 +9,8 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
 ) {
-  const session = await getSession();
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const { session, error } = await requireRole(["Owner", "Manager", "Receptionist"]);
+  if (error) return error;
 
   try {
     const resolvedParams = await params;

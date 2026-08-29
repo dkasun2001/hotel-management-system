@@ -1,4 +1,4 @@
-import { betterAuth } from "better-auth";
+import { betterAuth, APIError, BASE_ERROR_CODES } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import bcrypt from "bcryptjs";
@@ -84,7 +84,13 @@ export const auth = betterAuth({
         before: async (session) => {
           const staff = await prisma.staff.findUnique({ where: { id: session.userId } });
           if (!staff || !staff.is_active) {
-            return false;
+            // Same error as a wrong password/email (sign-in.mjs), not the
+            // generic FAILED_TO_CREATE_SESSION a plain `return false` here
+            // would produce — otherwise a deactivated account's correct
+            // password gets a distinguishable response, letting an
+            // attacker (or the deactivated employee) confirm the account
+            // exists and the password is right.
+            throw APIError.from("UNAUTHORIZED", BASE_ERROR_CODES.INVALID_EMAIL_OR_PASSWORD);
           }
         },
         after: async (session) => {
