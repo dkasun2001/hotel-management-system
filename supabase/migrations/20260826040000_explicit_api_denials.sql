@@ -2,10 +2,10 @@
 --
 -- The hotel management system authenticates staff with NextAuth credentials and
 -- accesses PostgreSQL through server-side Prisma. It does not use Supabase Auth
--- or expose these tables through the Supabase Data API. RLS was already enabled
--- and API-role table grants were revoked in an earlier migration. These explicit
--- rejection policies preserve that deny-by-default boundary while clearing the
--- Supabase advisor's rls_enabled_no_policy findings.
+-- or expose these tables through the Supabase Data API. This migration assumes RLS is enabled and that
+-- table privileges for Supabase API roles (anon/authenticated) are revoked (or otherwise denied).
+-- These explicit rejection policies preserve that deny-by-default boundary while clearing the Supabase
+-- advisor's rls_enabled_no_policy findings.
 --
 -- The table owner/server-side Prisma connection is not affected because these
 -- policies target only the Supabase API roles. Do not add broad API grants or
