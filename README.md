@@ -1,4 +1,4 @@
-# DompeRest Hotel Management System (HMS) — Developer Manual & System Guide
+# DompeRest Hotel Management System (HMS) - Developer Manual & System Guide
 
 **Date:** 28 October 2026  
 **Team:** Hotel Systems  
